@@ -1,0 +1,30 @@
+# Documentation / Markdown files (excluded as requested)
+*.md
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments & environment variables
+venv/
+.venv/
+env/
+.env
+.env.*
+
+# Local SQLite database & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

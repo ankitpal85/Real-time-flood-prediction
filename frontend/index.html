@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisFlood — Real-Time Hydrological Prediction, Inundation GIS & Early Warning Command</title>
+  <meta name="description" content="Mission-Critical Real-Time Flood Alert & Inundation Management System featuring lead-time breach forecasting, GIS river basin monitoring, and emergency evacuation dispatch.">
+
+  <!-- Google Fonts & Leaflet CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Obsidian Command Tactical Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP HUD (HEADS-UP DISPLAY) NAVIGATION BAR
+       ========================================================================= -->
+  <header id="top-hud">
+    <div class="hud-brand">
+      <div class="brand-logo" style="border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);">
+        <svg viewBox="0 0 24 24" style="fill: #38bdf8;">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 style="background: linear-gradient(90deg, #38bdf8, #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">AEGIS // FLOOD</h1>
+        <span class="tagline" style="color: #38bdf8;">REAL-TIME HYDROLOGICAL SENTINEL & PREDICTOR</span>
+      </div>
+    </div>
+
+    <!-- Scrolling Live Threat Pulse Ticker -->
+    <div class="threat-pulse-ticker">
+      <div class="pulse-indicator" style="background: #38bdf8; box-shadow: 0 0 10px #38bdf8;"></div>
+      <div id="top-threat-ticker" class="ticker-text">
+        [INITIALIZING TELEMETRY] CONNECTING TO GANGA & YAMUNA BASIN IoT WATER SENSORS & DOPPLER RADAR...
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="hud-nav-tabs">
+      <button class="nav-tab-btn active" data-view="gis" id="tab-btn-gis">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        GIS Basin Command
+      </button>
+      <button class="nav-tab-btn" data-view="flood" id="tab-btn-flood">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        HydroAI Predictor Studio
+      </button>
+      <button class="nav-tab-btn" data-view="incidents" id="tab-btn-incidents">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Evacuation & Incidents
+      </button>
+      <button class="nav-tab-btn" data-view="analytics" id="tab-btn-analytics">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        Hydrological Analytics
+      </button>
+    </nav>
+
+    <!-- User & Simulation Controls -->
+    <div class="hud-user-actions">
+      <!-- Active Flood Status Counter Bar -->
+      <div style="display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.4); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px;">
+        <span style="color: #ef4444; font-weight: 700;">🚨 BREACH: <strong id="count-badge-critical">1</strong></span>
+        <span style="color: rgba(255,255,255,0.2);">|</span>
+        <span style="color: #f59e0b; font-weight: 700;">⚠️ SURGE: <strong id="count-badge-warning">1</strong></span>
+        <span style="color: rgba(255,255,255,0.2);">|</span>
+        <span style="color: #38bdf8; font-weight: 700;">🟡 WATCH: <strong id="count-badge-watch">1</strong></span>
+        <span style="color: rgba(255,255,255,0.2);">|</span>
+        <span style="color: #10b981; font-weight: 700;">🌊 GAUGES: <strong id="count-badge-stations">5</strong></span>
+      </div>
+
+      <button id="hud-sim-btn" class="sim-trigger-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        SIMULATOR
+      </button>
+
+      <div id="user-profile-badge" class="user-profile-badge" title="Click to Switch User / Role">
+        <div id="hud-user-avatar" class="user-avatar">S</div>
+        <div class="user-info">
+          <span id="hud-user-name" class="user-name">Sarah Vance</span>
+          <span id="hud-user-role" class="user-role-tag">COMMANDER</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN MULTI-VIEW APP CONTAINER
+       ========================================================================= -->
+  <main id="app-container">
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 1: TACTICAL GIS COMMAND & MULTI-HAZARD DASHBOARD
+         ----------------------------------------------------------------------- -->
+    <section id="view-gis" class="view-section active">
+      <!-- Leaflet Interactive Tactical Dark Map -->
+      <div id="tactical-map"></div>
+
+      <!-- Quick Flood Sentinel Simulator Overlay Button -->
+      <button onclick="window.switchView('flood')" class="flood-quick-map-btn" title="Open Real-Time Flood Prediction & Inundation Studio">
+        <span style="font-size: 13px;">🌊</span>
+        <span>FLOOD AI SENTINEL</span>
+      </button>
+
+      <!-- Floating Left Panel: Telemetry & Ingestion Feeds -->
+      <aside id="panel-telemetry" class="glass-overlay-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+            Live River Basin Telemetry
+          </div>
+          <span class="panel-badge" style="color: #38bdf8; border-color: #38bdf8;">IoT SENSORS</span>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="hazard-filter-chips">
+          <button class="filter-chip active" data-filter="all">ALL BASINS</button>
+          <button class="filter-chip" data-filter="CRITICAL">🚨 CRITICAL BREACH</button>
+          <button class="filter-chip" data-filter="HIGH">⚠️ SURGE WARNING</button>
+          <button class="filter-chip" data-filter="MODERATE">🟡 FLOOD WATCH</button>
+        </div>
+
+        <!-- Telemetry Card Stream -->
+        <div id="telemetry-list-container" class="telemetry-list">
+          <!-- Dynamically populated by telemetry.js -->
+        </div>
+      </aside>
+
+      <!-- Floating Right Panel: Risk Engine & Tactical Command -->
+      <aside id="panel-command" class="glass-overlay-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            Risk & Response Matrix
+          </div>
+          <span class="panel-badge" style="color: var(--neon-emerald); border-color: var(--neon-emerald);">AI ACTIVE</span>
+        </div>
+
+        <div class="command-content">
+          <!-- SVG Glowing Circular Risk Gauge -->
+          <div class="risk-gauge-card">
+            <div class="gauge-svg-container">
+              <svg width="170" height="170" viewBox="0 0 170 170">
+                <!-- Background track -->
+                <circle cx="85" cy="85" r="70" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-dasharray="439.8" stroke-dashoffset="109.95" stroke-linecap="round" transform="rotate(135 85 85)" />
+                <!-- Dynamic progress arc -->
+                <circle id="gauge-progress-circle" cx="85" cy="85" r="70" fill="none" stroke="#10b981" stroke-width="12" stroke-dasharray="439.8" stroke-dashoffset="109.95" stroke-linecap="round" transform="rotate(135 85 85)" style="transition: stroke-dashoffset 0.8s ease, stroke 0.4s ease; filter: drop-shadow(0 0 8px currentColor);" />
+              </svg>
+              <div class="gauge-value-overlay">
+                <span id="gauge-number" class="gauge-number">--</span>
+                <span class="gauge-max">MAX 100</span>
+              </div>
+            </div>
+
+            <div id="gauge-severity-pill" class="severity-pill pill-LOW">
+              CALCULATING...
+            </div>
+          </div>
+
+          <!-- Multi-Factor AI Breakdown -->
+          <div class="breakdown-card">
+            <div class="section-label">
+              <span>Risk Contribution Factors</span>
+              <span id="affected-population-val" style="color: var(--text-blue); font-weight: 700;">~124k Residents</span>
+            </div>
+            <div id="breakdown-bars-container">
+              <!-- Rendered dynamically by risk-gauge.js -->
+            </div>
+          </div>
+
+          <!-- Actionable Emergency Advisory -->
+          <div class="breakdown-card" style="border-left: 3px solid var(--amber-warning);">
+            <div class="section-label" style="color: var(--amber-warning); margin-bottom: 6px;">
+              <span>Emergency Directive</span>
+            </div>
+            <p id="advisory-text" style="font-size: 12px; line-height: 1.45; color: #cbd5e1;">
+              Loading tactical directive...
+            </p>
+          </div>
+
+          <!-- Tactical Incident Command Dispatch Buttons -->
+          <div class="command-actions">
+            <button onclick="window.initiateEvacuation()" class="tactical-btn tactical-btn-danger" id="btn-evacuate">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              BROADCAST EVACUATION ADVISORY
+            </button>
+            <button onclick="window.dispatchTeams()" class="tactical-btn tactical-btn-primary" id="btn-dispatch">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+              DISPATCH EMERGENCY TEAMS
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: AI FLOOD INTELLIGENCE & HYDROLOGICAL PREDICTOR
+         ----------------------------------------------------------------------- -->
+    <section id="view-flood" class="view-section">
+      <div class="studio-grid">
+        <!-- Left: Hydrological Controls & Scenarios -->
+        <div class="studio-panel">
+          <div class="panel-header" style="padding: 0 0 12px 0;">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              Real-Time River Gauge & Catchment Controls
+            </div>
+            <span class="panel-badge" style="color: #38bdf8; border-color: #38bdf8;">HYDROLOGICAL AI</span>
+          </div>
+
+          <!-- Scenario Presets -->
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+            SELECT REALISTIC FLOOD SCENARIO PRESET:
+          </div>
+          <div class="flood-scenarios-bar">
+            <button onclick="FloodStudio.applyScenario('sangam_cloudburst_surge')" class="flood-scenario-chip active" data-scen="sangam_cloudburst_surge">
+              <span>🚨 Sangam Cloudburst</span>
+              <span style="font-size: 10px; color: #ef4444;">Breached +1.07m</span>
+            </button>
+            <button onclick="FloodStudio.applyScenario('yamuna_dam_discharge')" class="flood-scenario-chip" data-scen="yamuna_dam_discharge">
+              <span>⚠️ Dam Spillway Surge</span>
+              <span style="font-size: 10px; color: #f59e0b;">Breach in 2.1h</span>
+            </button>
+            <button onclick="FloodStudio.applyScenario('urban_drainage_flash')" class="flood-scenario-chip" data-scen="urban_drainage_flash">
+              <span>🏙️ Urban Flash Flood</span>
+              <span style="font-size: 10px; color: #38bdf8;">Drainage Inundation</span>
+            </button>
+            <button onclick="FloodStudio.applyScenario('safe_baseline_flow')" class="flood-scenario-chip" data-scen="safe_baseline_flow">
+              <span>🟢 Safe River Flow</span>
+              <span style="font-size: 10px; color: #10b981;">Normal Margin</span>
+            </button>
+          </div>
+
+          <!-- Hydrology Sliders -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>River Water Level (m) [Danger: 84.73m]</span>
+              <span id="fld-water-level-val" style="color: #38bdf8;">85.80 m</span>
+            </div>
+            <input type="range" id="fld-water-level" min="80.0" max="88.0" step="0.05" value="85.80" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Hydraulic Surge Velocity (m/hr)</span>
+              <span id="fld-water-rate-val" style="color: #f59e0b;">0.26 m/hr</span>
+            </div>
+            <input type="range" id="fld-water-rate" min="-0.10" max="0.50" step="0.01" value="0.26" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Catchment Rainfall Intensity (mm/h)</span>
+              <span id="fld-rain-rate-val">92.0 mm/h</span>
+            </div>
+            <input type="range" id="fld-rain-rate" min="0" max="150" step="1" value="92.0" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>24h Catchment Rain Forecast (mm)</span>
+              <span id="fld-forecast-rain-val">130 mm</span>
+            </div>
+            <input type="range" id="fld-forecast-rain" min="0" max="250" step="5" value="130" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Soil Moisture / Infiltration Saturation (%)</span>
+              <span id="fld-soil-moist-val">96 %</span>
+            </div>
+            <input type="range" id="fld-soil-moist" min="20" max="100" step="1" value="96" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Upstream Barrage Discharge (cusecs)</span>
+              <span id="fld-discharge-val">460,000 cusecs</span>
+            </div>
+            <input type="range" id="fld-discharge" min="80000" max="600000" step="10000" value="460000" class="tactical-range">
+          </div>
+
+          <!-- Real-Time Ingestion Trigger -->
+          <button id="btn-fld-trigger-realtime" onclick="FloodStudio.triggerRealtimeFloodDetection()" class="tactical-btn tactical-btn-danger" style="margin-top: 10px; font-weight: 800;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            🚨 SIMULATE REAL-TIME FLOOD INGESTION & DISPATCH TO MAP
+          </button>
+        </div>
+
+        <!-- Right: AI Early Warning, Hydrograph & Directives -->
+        <div class="studio-panel">
+          <div class="panel-header" style="padding: 0 0 12px 0;">
+            <div class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+              AI Predictive Inundation & Hydrograph
+            </div>
+            <span id="fld-severity-pill" class="severity-pill pill-CRITICAL">CRITICAL</span>
+          </div>
+
+          <!-- Summary KPI Card -->
+          <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; color: var(--text-secondary);">Inundation Threat Status:</span>
+              <span id="fld-breach-status" style="font-family: var(--font-mono); font-size: 13px;">CALCULATING...</span>
+            </div>
+            <div style="font-size: 11.5px; color: #94a3b8;" id="fld-time-breach-desc">
+              Analyzing basin telemetry...
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+              <div>
+                <span style="font-size: 10px; color: var(--text-muted); display: block;">RISK SCORE</span>
+                <span id="fld-risk-score" style="font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: #ef4444;">--</span>
+              </div>
+              <div>
+                <span style="font-size: 10px; color: var(--text-muted); display: block;">CURRENT LEVEL</span>
+                <span id="fld-curr-water" style="font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: #38bdf8;">-- m</span>
+              </div>
+              <div>
+                <span style="font-size: 10px; color: var(--text-muted); display: block;">INUNDATION AREA</span>
+                <span id="fld-inundation-area" style="font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: #f59e0b;">-- km²</span>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+              <span>Pop. in Danger: <strong id="fld-pop-affected" style="color: #fff;">--</strong></span>
+              <span>AI Latency: <strong id="fld-ai-latency" style="color: #38bdf8;">-- ms</strong></span>
+            </div>
+          </div>
+
+          <!-- Multi-Hour Projected Hydrograph Timeline -->
+          <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px;">
+            <div style="font-size: 11.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); display: flex; justify-content: space-between;">
+              <span>Projected Lead-Time Hydrograph (24h Window)</span>
+              <span style="font-size: 10px; color: #38bdf8;">SCS CURVE RUNOFF AI</span>
+            </div>
+            <div id="fld-hydrograph-container">
+              <!-- Rendered dynamically by flood-studio.js -->
+            </div>
+          </div>
+
+          <!-- Multi-Factor Breakdown -->
+          <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px;">
+            <div style="font-size: 11.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">
+              Hydrological Factor Contributions
+            </div>
+            <div id="fld-breakdown-bars">
+              <!-- Rendered dynamically by flood-studio.js -->
+            </div>
+          </div>
+
+          <!-- Actionable Emergency Directive -->
+          <div style="background: rgba(0,0,0,0.4); border-left: 3px solid #ef4444; border-radius: 6px; padding: 12px;">
+            <div id="fld-directive-title" style="font-size: 12px; font-weight: 800; color: #ef4444; margin-bottom: 4px;">
+              LOADING ACTION DIRECTIVE...
+            </div>
+            <div id="fld-directive-sectors" style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;"></div>
+            <ul id="fld-directive-list" style="list-style: none; font-size: 11.5px; color: #cbd5e1; line-height: 1.4;">
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: INCIDENT & EVACUATION RESPONSE MANAGEMENT MATRIX
+         ----------------------------------------------------------------------- -->
+    <section id="view-incidents" class="view-section">
+      <div class="incidents-container">
+        <div class="matrix-toolbar">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <h2 style="font-size: 16px; font-weight: 700;">Active Emergency Incidents</h2>
+            <span class="panel-badge">COMMAND CENTER VERIFICATION</span>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button onclick="IncidentMatrix.fetchIncidents()" class="tactical-btn tactical-btn-secondary" style="padding: 6px 12px; font-size: 11px;">
+              🔄 REFRESH
+            </button>
+          </div>
+        </div>
+
+        <div id="incidents-grid-container" class="incidents-grid">
+          <!-- Dynamically populated by incidents.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW 4: ML EVALUATION & REAL-TIME SYSTEM ANALYTICS (PRD SEC 15)
+         ----------------------------------------------------------------------- -->
+    <section id="view-analytics" class="view-section">
+      <div class="analytics-container">
+        <!-- Top KPI Row -->
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <span class="kpi-title">Avg Detection-to-Alert Delay</span>
+            <span class="kpi-value" id="kpi-det-latency">142.5 ms</span>
+            <span class="kpi-sub">Target: &lt; 500ms (PASSED)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">False-Positive Rate</span>
+            <span class="kpi-value" id="kpi-false-pos" style="color: #38bdf8;">3.8%</span>
+            <span class="kpi-sub">Multi-signal rule suppression active</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Duplicate Alert Suppression</span>
+            <span class="kpi-value" id="kpi-duplicate-sup" style="color: #f59e0b;">98.4%</span>
+            <span class="kpi-sub">Spatio-temporal windowing</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">IoT Gauge Node Uptime</span>
+            <span class="kpi-value" id="kpi-uptime">99.7%</span>
+            <span class="kpi-sub">4 / 4 Stations Online</span>
+          </div>
+        </div>
+
+        <!-- ML Models Breakdown -->
+        <h3 style="font-size: 15px; font-weight: 700; margin-top: 10px;">Hazard-Specific Machine Learning Models Performance</h3>
+        <div id="ml-models-breakdown-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+          <!-- Dynamically populated by analytics.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: FIREBASE AUTHENTICATION & ROLE SWITCHER
+       ========================================================================= -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="tactical-modal">
+      <button id="auth-modal-close" class="modal-close-btn">✕</button>
+
+      <div class="modal-header">
+        <h2>Identity & Access Clearance</h2>
+        <p>Firebase Authenticated Tactical Role Portal</p>
+      </div>
+
+      <!-- 1-Click Role Switcher -->
+      <div style="font-size: 11.5px; font-weight: 600; color: var(--text-secondary);">1-CLICK INSTANT ROLE SWITCH:</div>
+      <div class="fast-role-buttons">
+        <button class="fast-role-btn" data-role="admin">🛡️ COMMANDER</button>
+        <button class="fast-role-btn" data-role="responder">🚒 RESPONDER</button>
+        <button class="fast-role-btn" data-role="citizen">👤 CIVILIAN</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin: 4px 0;">
+        <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+        <span style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">OR FIREBASE LOGIN</span>
+        <div style="flex: 1; height: 1px; background: var(--border-subtle);"></div>
+      </div>
+
+      <form id="auth-form" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label">Email Clearance ID</label>
+          <input type="email" id="auth-email" class="tactical-input" value="admin@aegisalert.org" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Security Key</label>
+          <input type="password" id="auth-password" class="tactical-input" value="••••••••••••" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">System Role Assignment</label>
+          <select id="auth-role-select" class="tactical-input">
+            <option value="admin">Administrator / Incident Commander</option>
+            <option value="responder">Disaster Response Unit / NDRF</option>
+            <option value="citizen">Civilian Community User</option>
+          </select>
+        </div>
+        <button type="submit" class="tactical-btn tactical-btn-primary" style="margin-top: 8px;">
+          AUTHENTICATE & ENTER
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: DISASTER SIMULATION & REPLAY CONTROL PANEL
+       ========================================================================= -->
+  <div id="simulation-modal" class="modal-backdrop">
+    <div class="tactical-modal" style="max-width: 540px;">
+      <button id="sim-modal-close" class="modal-close-btn">✕</button>
+
+      <div class="modal-header">
+        <h2 style="color: #38bdf8;">🌊 Flood Scenario Simulation & Replay Engine</h2>
+        <p>Step through real-time catchment surge, dam release, and urban flash inundation events</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Select Hydrological Disaster Scenario:</label>
+        <select id="sim-scenario-select" class="tactical-input">
+          <!-- Populated by simulation-player.js -->
+        </select>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span id="sim-step-badge" class="panel-badge" style="color: #38bdf8; border-color: #38bdf8;">PHASE 1 OF 3</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">LIVE REPLAY</span>
+        </div>
+        <p style="font-size: 12.5px; color: #e2e8f0; line-height: 1.4;">
+          Triggering this step injects realistic river basin telemetry (catchment rainfall rate, river gauge water height, surge velocity, and dam outflow discharge) into the live database and projects the inundation zone on the GIS map.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button onclick="SimulationPlayer.prevStep()" class="tactical-btn tactical-btn-secondary">
+          ◀ PREVIOUS PHASE
+        </button>
+        <button onclick="SimulationPlayer.nextStep()" class="tactical-btn tactical-btn-primary">
+          TRIGGER NEXT PHASE ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/map.js"></script>
+  <script src="/static/js/risk-gauge.js"></script>
+  <script src="/static/js/telemetry.js"></script>
+  <script src="/static/js/flood-studio.js"></script>
+  <script src="/static/js/incidents.js"></script>
+  <script src="/static/js/simulation-player.js"></script>
+  <script src="/static/js/analytics.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
