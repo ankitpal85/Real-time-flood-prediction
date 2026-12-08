@@ -1,5 +1,6 @@
-# Documentation, Markdown & Agent/Tool folders (excluded as requested)
+# Documentation, Markdown & Agent/Tool folders (excluded as requested, except README.md)
 *.md
+!README.md
 docs/
 .kilo/
 .kilo
