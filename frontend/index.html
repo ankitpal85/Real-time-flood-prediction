@@ -13,9 +13,125 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <!-- Obsidian Command Tactical Stylesheet -->
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=12">
 </head>
-<body>
+<body class="unauthenticated">
+
+  <!-- =========================================================================
+       ROLE-BASED GLASSMORPHISM LOGIN & SIGNUP PORTAL
+       ========================================================================= -->
+  <section id="login-screen" class="login-screen">
+    <div class="glass-ambient-orb orb-cyan"></div>
+    <div class="glass-ambient-orb orb-emerald"></div>
+    <div class="glass-ambient-orb orb-indigo"></div>
+
+    <div class="login-card glass-panel-elevated">
+      <div class="login-top-bar">
+        <div class="login-brand-header">
+          <div class="brand-logo glass-logo-badge">
+            <svg viewBox="0 0 24 24" style="fill: #38bdf8;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          </div>
+          <div>
+            <h1 style="font-size: 20px; font-weight: 800; letter-spacing: 0.6px;">AEGIS // FLOOD PORTAL</h1>
+            <p style="font-size: 12px; color: var(--text-secondary);">Role-Based Emergency Intelligence &amp; Geo-Targeted Alert Network</p>
+          </div>
+        </div>
+
+        <!-- Login / Sign Up Mode Switcher -->
+        <div class="auth-mode-switch" role="tablist">
+          <button type="button" class="auth-mode-btn active" data-auth-mode="login">LOGIN</button>
+          <button type="button" class="auth-mode-btn" data-auth-mode="signup">SIGN UP</button>
+        </div>
+      </div>
+
+      <!-- 3 Glassmorphic Role Cards -->
+      <div>
+        <div style="font-size: 10.5px; font-family: var(--font-mono); color: var(--text-secondary); letter-spacing: 0.8px; margin-bottom: 8px; text-transform: uppercase;">
+          1. Select Account Role
+        </div>
+        <div class="login-role-grid">
+          <button type="button" class="login-role-card active" data-login-role="admin">
+            <div class="login-role-top">
+              <span class="login-role-icon">🛡️</span>
+              <span class="role-pill-tag">COMMAND</span>
+            </div>
+            <div class="login-role-title">Commander</div>
+            <div class="login-role-desc">Full GIS Command, AI Flood Studio, Analytics &amp; Evacuation Broadcasts</div>
+          </button>
+          <button type="button" class="login-role-card" data-login-role="citizen">
+            <div class="login-role-top">
+              <span class="login-role-icon">👤</span>
+              <span class="role-pill-tag">PUBLIC</span>
+            </div>
+            <div class="login-role-title">Citizen</div>
+            <div class="login-role-desc">Live Climatic API Data, Commander Alerts, Safety Updates &amp; Shelters</div>
+          </button>
+          <button type="button" class="login-role-card" data-login-role="responder">
+            <div class="login-role-top">
+              <span class="login-role-icon">🚒</span>
+              <span class="role-pill-tag">FIELD OPS</span>
+            </div>
+            <div class="login-role-title">Responder</div>
+            <div class="login-role-desc">Emergency Location, Tactical Checklist ("What To Do") &amp; Field Dispatch</div>
+          </button>
+        </div>
+      </div>
+
+      <form id="login-portal-form" class="login-portal-form">
+        <div id="login-error-msg" class="auth-error-banner" style="display: none;"></div>
+
+        <div class="login-fields-grid">
+          <div class="form-group" id="login-name-group" style="display: none;">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="login-name" class="tactical-input glass-input" placeholder="e.g. Ankit Pal">
+          </div>
+          <div class="form-group" id="login-phone-group" style="display: none;">
+            <label class="form-label">Mobile Number (SMS / WhatsApp Alerts)</label>
+            <input type="tel" id="login-phone" class="tactical-input glass-input" placeholder="e.g. +91 9876543210">
+          </div>
+          <div class="form-group" id="login-email-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="login-email" class="tactical-input glass-input" value="admin@aegisalert.org" placeholder="name@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="login-password" class="tactical-input glass-input" value="password123" placeholder="Min 4 characters" required>
+          </div>
+          <div class="form-group" id="login-confirm-group" style="display: none;">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" id="login-confirm-password" class="tactical-input glass-input" placeholder="Re-enter password">
+          </div>
+          <div class="form-group" id="login-location-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label class="form-label">Your Location</label>
+              <button type="button" id="login-gps-btn" class="notif-ack-btn" style="font-size: 10px;">📍 USE GPS</button>
+            </div>
+            <select id="login-city-select" class="tactical-input glass-input" style="color-scheme: dark;">
+              <option value="25.4358,81.8463|Prayagraj">Prayagraj (Ganga &amp; Yamuna)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="login-coords-hint" style="font-size: 10.5px; color: #38bdf8; font-family: var(--font-mono);">
+          Role: COMMANDER • Location: Prayagraj (25.4358, 81.8463) • Demo password: password123
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="tactical-btn tactical-btn-primary glass-submit-btn">
+          SIGN IN TO <span id="login-submit-role-label">COMMANDER</span> PORTAL →
+        </button>
+      </form>
+
+      <!-- Quick 1-Click Demo Access -->
+      <div class="quick-demo-bar">
+        <span style="font-size: 10.5px; font-family: var(--font-mono); color: var(--text-muted);">QUICK DEMO ACCESS:</span>
+        <div class="quick-demo-actions">
+          <button type="button" class="quick-demo-btn" data-demo-role="admin">🛡️ Demo Commander</button>
+          <button type="button" class="quick-demo-btn" data-demo-role="citizen">👤 Demo Citizen</button>
+          <button type="button" class="quick-demo-btn" data-demo-role="responder">🚒 Demo Responder</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- =========================================================================
        TOP HUD (HEADS-UP DISPLAY) NAVIGATION BAR
@@ -43,41 +159,77 @@
 
     <!-- Navigation Tabs -->
     <nav class="hud-nav-tabs">
-      <button class="nav-tab-btn active" data-view="gis" id="tab-btn-gis">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
-        GIS Basin Command
-      </button>
-      <button class="nav-tab-btn" data-view="flood" id="tab-btn-flood">
+      <button class="nav-tab-btn" data-view="citizen" id="tab-btn-citizen" data-roles="citizen">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-        HydroAI Predictor Studio
+        Live Climate &amp; Safety
       </button>
-      <button class="nav-tab-btn" data-view="incidents" id="tab-btn-incidents">
+      <button class="nav-tab-btn" data-view="responder" id="tab-btn-responder" data-roles="responder">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+        Field Rescue Ops
+      </button>
+      <button class="nav-tab-btn active" data-view="gis" id="tab-btn-gis" data-roles="admin,responder" title="GIS Basin Command">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        GIS Command
+      </button>
+      <button class="nav-tab-btn" data-view="flood" id="tab-btn-flood" data-roles="admin" title="HydroAI Predictor Studio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        HydroAI Studio
+      </button>
+      <button class="nav-tab-btn" data-view="incidents" id="tab-btn-incidents" data-roles="admin" title="Evacuation & Incidents">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-        Evacuation & Incidents
+        Incidents
       </button>
-      <button class="nav-tab-btn" data-view="analytics" id="tab-btn-analytics">
+      <button class="nav-tab-btn" data-view="analytics" id="tab-btn-analytics" data-roles="admin" title="Hydrological Analytics">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-        Hydrological Analytics
+        Analytics
       </button>
     </nav>
 
     <!-- User & Simulation Controls -->
     <div class="hud-user-actions">
       <!-- Active Flood Status Counter Bar -->
-      <div style="display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,0.4); padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px;">
-        <span style="color: #ef4444; font-weight: 700;">🚨 BREACH: <strong id="count-badge-critical">1</strong></span>
+      <div id="hud-threat-counters" data-roles="admin,responder" style="display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,0.4); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 10.5px;">
+        <span style="color: #ef4444; font-weight: 700;" title="Critical Breaches">🚨 <strong id="count-badge-critical">1</strong></span>
         <span style="color: rgba(255,255,255,0.2);">|</span>
-        <span style="color: #f59e0b; font-weight: 700;">⚠️ SURGE: <strong id="count-badge-warning">1</strong></span>
+        <span style="color: #f59e0b; font-weight: 700;" title="Surge Warnings">⚠️ <strong id="count-badge-warning">1</strong></span>
         <span style="color: rgba(255,255,255,0.2);">|</span>
-        <span style="color: #38bdf8; font-weight: 700;">🟡 WATCH: <strong id="count-badge-watch">1</strong></span>
+        <span style="color: #38bdf8; font-weight: 700;" title="Flood Watch">🟡 <strong id="count-badge-watch">1</strong></span>
         <span style="color: rgba(255,255,255,0.2);">|</span>
-        <span style="color: #10b981; font-weight: 700;">🌊 GAUGES: <strong id="count-badge-stations">5</strong></span>
+        <span style="color: #10b981; font-weight: 700;" title="Online River Gauges">🌊 <strong id="count-badge-stations">5</strong></span>
       </div>
 
-      <button id="hud-sim-btn" class="sim-trigger-btn">
+      <button id="hud-sim-btn" class="sim-trigger-btn" data-roles="admin">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         SIMULATOR
       </button>
+
+      <button id="hud-3d-btn" class="sim-trigger-btn" data-roles="admin" style="background: linear-gradient(135deg, #a855f7, #7c3aed);" title="Toggle Satellite Globe View">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2.5C9.79 4.5 8 6.29 8 8.5S9.79 12.5 12 12.5 16 10.71 16 8.5 14.21 4.5 12 4.5m-1 13h-2v-6h2v6zm3-8.94C15.07 7.31 13.9 7 12.5 7s-2.57.31-3.5.84V11h7V6.06z"/></svg>
+        GLOBE VIEW
+      </button>
+
+      <div class="notif-bell-wrapper">
+        <button id="hud-notif-btn" class="notif-bell-btn" title="Location-Targeted Evacuation Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <span id="hud-notif-count" class="notif-badge" style="display: none;">0</span>
+        </button>
+
+        <div id="notif-drawer" class="notif-drawer">
+          <div class="notif-drawer-header">
+            <div>
+              <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EVACUATION NOTIFICATIONS</div>
+              <div id="notif-user-location" style="font-size: 10px; color: #38bdf8; font-family: var(--font-mono);">Syncing location...</div>
+            </div>
+            <button id="notif-mark-all-btn" class="notif-ack-btn">Mark All Read</button>
+          </div>
+          <div style="padding: 6px 12px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: flex-end;">
+            <button id="notif-enable-browser-btn" class="notif-ack-btn" style="color: #38bdf8; border-color: rgba(56,189,248,0.4);">🔔 Enable Desktop Push</button>
+          </div>
+          <div id="notif-drawer-list" class="notif-drawer-list">
+            <div class="notif-empty">Loading alerts...</div>
+          </div>
+        </div>
+      </div>
 
       <div id="user-profile-badge" class="user-profile-badge" title="Click to Switch User / Role">
         <div id="hud-user-avatar" class="user-avatar">S</div>
@@ -101,8 +253,8 @@
       <!-- Leaflet Interactive Tactical Dark Map -->
       <div id="tactical-map"></div>
 
-      <!-- Quick Flood Sentinel Simulator Overlay Button -->
-      <button onclick="window.switchView('flood')" class="flood-quick-map-btn" title="Open Real-Time Flood Prediction & Inundation Studio">
+      <!-- Quick Flood Sentinel Simulator Overlay Button (Commander Only) -->
+      <button onclick="window.switchView('flood')" class="flood-quick-map-btn" data-roles="admin" title="Open Real-Time Flood Prediction & Inundation Studio">
         <span style="font-size: 13px;">🌊</span>
         <span>FLOOD AI SENTINEL</span>
       </button>
@@ -183,8 +335,8 @@
             </p>
           </div>
 
-          <!-- Tactical Incident Command Dispatch Buttons -->
-          <div class="command-actions">
+          <!-- Tactical Incident Command Dispatch Buttons (Commander Only) -->
+          <div class="command-actions" data-roles="admin">
             <button onclick="window.initiateEvacuation()" class="tactical-btn tactical-btn-danger" id="btn-evacuate">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
               BROADCAST EVACUATION ADVISORY
@@ -214,7 +366,14 @@
           </div>
 
           <!-- Scenario Presets -->
-          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
+            SELECT INDIAN CITY FOR LIVE FLOOD MONITORING:
+          </div>
+          <select id="fld-city-select" class="tactical-input" style="margin-bottom: 10px; font-size: 12px;">
+            <!-- Populated by FloodStudio.loadCitySelector() -->
+          </select>
+
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">
             SELECT REALISTIC FLOOD SCENARIO PRESET:
           </div>
           <div class="flood-scenarios-bar">
@@ -239,6 +398,22 @@
           <!-- Hydrology Sliders -->
           <div class="slider-group">
             <div class="slider-header">
+              <span>Danger Mark (m)</span>
+              <span id="fld-danger-mark-val" style="color: #ef4444;">84.73 m</span>
+            </div>
+            <input type="range" id="fld-danger-mark" min="80.0" max="88.0" step="0.05" value="84.73" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Warning Mark (m)</span>
+              <span id="fld-warning-mark-val" style="color: #f59e0b;">83.73 m</span>
+            </div>
+            <input type="range" id="fld-warning-mark" min="78.0" max="86.0" step="0.05" value="83.73" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
               <span>River Water Level (m) [Danger: 84.73m]</span>
               <span id="fld-water-level-val" style="color: #38bdf8;">85.80 m</span>
             </div>
@@ -259,6 +434,14 @@
               <span id="fld-rain-rate-val">92.0 mm/h</span>
             </div>
             <input type="range" id="fld-rain-rate" min="0" max="150" step="1" value="92.0" class="tactical-range">
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>24h Catchment Rain (mm)</span>
+              <span id="fld-rain-24h-val">210 mm</span>
+            </div>
+            <input type="range" id="fld-rain-24h" min="0" max="400" step="5" value="210" class="tactical-range">
           </div>
 
           <div class="slider-group">
@@ -286,6 +469,11 @@
           </div>
 
           <!-- Real-Time Ingestion Trigger -->
+          <button id="btn-fld-load-live" onclick="FloodStudio.loadLiveData()" class="tactical-btn tactical-btn-secondary" style="margin-top: 6px; font-weight: 800;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2.5C9.79 4.5 8 6.29 8 8.5S9.79 12.5 12 12.5 16 10.71 16 8.5 14.21 4.5 12 4.5m-1 13h-2v-6h2v6zm3-8.94C15.07 7.31 13.9 7 12.5 7s-2.57.31-3.5.84V11h7V6.06z"/></svg>
+            📡 LOAD LIVE CLIMATE DATA
+          </button>
+          <span id="fld-live-source" style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 4px; display: inline-block;"></span>
           <button id="btn-fld-trigger-realtime" onclick="FloodStudio.triggerRealtimeFloodDetection()" class="tactical-btn tactical-btn-danger" style="margin-top: 10px; font-weight: 800;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
             🚨 SIMULATE REAL-TIME FLOOD INGESTION & DISPATCH TO MAP
@@ -425,6 +613,183 @@
         </div>
       </div>
     </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: CITIZEN SAFETY, LIVE CLIMATE & ADVISORIES PORTAL
+         ----------------------------------------------------------------------- -->
+    <section id="view-citizen" class="view-section">
+      <div class="portal-container">
+        <div class="portal-toolbar">
+          <div>
+            <h2 style="font-size: 18px; font-weight: 800; color: var(--text-primary);">Citizen Safety &amp; Live Climatic Weather Feed</h2>
+            <p id="cit-weather-source" style="font-size: 11px; color: #38bdf8; font-family: var(--font-mono);">Connecting to live climatic weather API...</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <select id="cit-city-select" class="tactical-input" style="color-scheme: dark; font-size: 12px; min-width: 220px;">
+              <option value="Prayagraj">Prayagraj — Ganga &amp; Yamuna</option>
+            </select>
+            <button id="cit-refresh-btn" class="tactical-btn tactical-btn-secondary" style="padding: 8px 14px; font-size: 11px;">🔄 REFRESH LIVE DATA</button>
+          </div>
+        </div>
+
+        <!-- Citizen SOS / Need Rescue Panel -->
+        <div class="citizen-sos-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-size: 15px; font-weight: 800; color: #fecaca;">🆘 EMERGENCY SOS — NEED IMMEDIATE RESCUE</h3>
+              <p id="cit-sos-status" style="font-size: 11.5px; color: var(--text-secondary);">Sends your live GPS location &amp; distress message straight to Commander GIS Map &amp; nearest Responders.</p>
+            </div>
+            <button id="cit-sos-btn" class="tactical-btn tactical-btn-danger" style="padding: 11px 18px; font-size: 12.5px; font-weight: 800; white-space: nowrap;">
+              🆘 SEND SOS / NEED RESCUE NOW
+            </button>
+          </div>
+          <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px;">
+            <select id="cit-sos-people" class="tactical-input glass-input" style="color-scheme: dark; font-size: 12px;">
+              <option value="1">1 Person Stranded</option>
+              <option value="2">2 People Stranded</option>
+              <option value="3">3 People Stranded</option>
+              <option value="5">4–5+ Family / Group</option>
+            </select>
+            <input type="text" id="cit-sos-note" class="tactical-input glass-input" style="font-size: 12px;" placeholder="Describe emergency (e.g. Water entering ground floor, need rescue boat / medical help)...">
+          </div>
+        </div>
+
+        <div class="portal-two-col">
+          <!-- Left: Live Climatic API Data + Safety Guidance -->
+          <div class="studio-panel">
+            <div class="panel-header" style="padding: 0 0 12px 0;">
+              <div class="panel-title">🌦️ Live Climatic Conditions: <span id="cit-location-title" style="color: #38bdf8;">Prayagraj</span></div>
+              <span id="cit-safety-pill" class="severity-pill pill-LOW">LOADING</span>
+            </div>
+
+            <div class="cit-weather-grid">
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">TEMPERATURE</span>
+                <span id="cit-temp" class="cit-stat-val">-- °C</span>
+              </div>
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">HUMIDITY</span>
+                <span id="cit-humidity" class="cit-stat-val">-- %</span>
+              </div>
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">WIND SPEED</span>
+                <span id="cit-wind" class="cit-stat-val">-- km/h</span>
+              </div>
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">RAINFALL (1H)</span>
+                <span id="cit-rain-1h" class="cit-stat-val" style="color: #38bdf8;">-- mm/h</span>
+              </div>
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">RAINFALL (24H)</span>
+                <span id="cit-rain-24h" class="cit-stat-val">-- mm</span>
+              </div>
+              <div class="cit-stat-box">
+                <span class="cit-stat-label">RIVER LEVEL</span>
+                <span id="cit-water-level" class="cit-stat-val" style="color: #f59e0b;">-- m</span>
+                <span id="cit-danger-mark" style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">Danger: -- m</span>
+              </div>
+            </div>
+
+            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px;">
+              <div style="font-size: 11px; font-weight: 800; color: #38bdf8; margin-bottom: 4px;">HYDROLOGICAL OUTLOOK</div>
+              <p id="cit-breach-desc" style="font-size: 12.5px; color: var(--text-primary); line-height: 1.45;">Analyzing live climatic telemetry...</p>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 14px;">
+              <div style="font-size: 12px; font-weight: 800; color: var(--neon-emerald); margin-bottom: 8px;">🛡️ WHAT YOU SHOULD DO (SAFETY GUIDANCE)</div>
+              <ul id="cit-guidance-list" style="list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #e2e8f0; line-height: 1.4;"></ul>
+              <div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 11px; color: #f59e0b;">
+                📞 Emergency Helplines: <strong>112</strong> (National) • <strong>1078</strong> (NDRF Flood) • <strong>108</strong> (Ambulance)
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Commander Broadcast Alerts + Important Updates + Shelters -->
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="studio-panel" style="gap: 12px;">
+              <div class="panel-header" style="padding: 0 0 10px 0;">
+                <div class="panel-title" style="color: #ef4444;">🚨 Commander Broadcast Advisories &amp; Alerts</div>
+                <span class="panel-badge" style="color: #ef4444; border-color: #ef4444;">GEO-TARGETED</span>
+              </div>
+              <div id="cit-alerts-feed" class="portal-scroll-list">
+                <div class="notif-empty">Checking alerts for your location...</div>
+              </div>
+            </div>
+
+            <div class="studio-panel" style="gap: 12px;">
+              <div class="panel-header" style="padding: 0 0 10px 0;">
+                <div class="panel-title">📢 Important Flood Updates &amp; Nearby Shelters</div>
+              </div>
+              <div id="cit-important-updates" class="portal-scroll-list" style="max-height: 210px;"></div>
+              <div style="font-size: 11px; font-weight: 800; color: var(--neon-emerald); text-transform: uppercase;">Nearby Relief Shelters &amp; Medical Centers</div>
+              <div id="cit-shelters-list" class="portal-scroll-list" style="max-height: 200px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         VIEW: FIELD RESPONDER OPERATIONS & TACTICAL DISPATCH PORTAL
+         ----------------------------------------------------------------------- -->
+    <section id="view-responder" class="view-section">
+      <div class="portal-container">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <span class="kpi-title">Active Emergency Deployments</span>
+            <span class="kpi-value" id="resp-kpi-active">0</span>
+            <span class="kpi-sub">Assigned &amp; verified flood sectors</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Critical Priority Zones</span>
+            <span class="kpi-value" id="resp-kpi-critical" style="color: #ef4444;">0</span>
+            <span class="kpi-sub">Immediate rescue required</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Nearest Emergency</span>
+            <span class="kpi-value" id="resp-kpi-nearest" style="color: #38bdf8;">--</span>
+            <span class="kpi-sub">Distance from your unit GPS</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Unread Dispatch Orders</span>
+            <span class="kpi-value" id="resp-kpi-alerts" style="color: #f59e0b;">0</span>
+            <span class="kpi-sub">Direct Commander orders</span>
+          </div>
+        </div>
+
+        <div class="portal-two-col" style="grid-template-columns: 1.35fr 0.65fr;">
+          <!-- Left: Active Emergency Locations & Tactical Instructions -->
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 style="font-size: 16px; font-weight: 800;">🚒 Active Emergency Locations &amp; Action Directives</h2>
+              <button onclick="ResponderPortal.refreshAll()" class="tactical-btn tactical-btn-secondary" style="padding: 6px 12px; font-size: 11px;">🔄 SYNC DISPATCH</button>
+            </div>
+            <div id="resp-missions-container" style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="notif-empty">Loading emergency mission orders...</div>
+            </div>
+          </div>
+
+          <!-- Right: Commander Dispatch Alerts + Staging Bases -->
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="studio-panel" style="gap: 12px;">
+              <div class="panel-header" style="padding: 0 0 10px 0;">
+                <div class="panel-title" style="color: #f59e0b;">📡 Commander Dispatch Orders</div>
+              </div>
+              <div id="resp-dispatch-alerts" class="portal-scroll-list">
+                <div class="notif-empty">Loading dispatch orders...</div>
+              </div>
+            </div>
+
+            <div class="studio-panel" style="gap: 12px;">
+              <div class="panel-header" style="padding: 0 0 10px 0;">
+                <div class="panel-title" style="color: var(--neon-emerald);">🛟 Nearby Rescue Bases &amp; Hospitals</div>
+              </div>
+              <div id="resp-facilities-list" class="portal-scroll-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- =========================================================================
@@ -464,15 +829,30 @@
         </div>
         <div class="form-group">
           <label class="form-label">System Role Assignment</label>
-          <select id="auth-role-select" class="tactical-input">
+          <select id="auth-role-select" class="tactical-input" style="color-scheme: dark;">
             <option value="admin">Administrator / Incident Commander</option>
             <option value="responder">Disaster Response Unit / NDRF</option>
             <option value="citizen">Civilian Community User</option>
           </select>
         </div>
-        <button type="submit" class="tactical-btn tactical-btn-primary" style="margin-top: 8px;">
-          AUTHENTICATE & ENTER
-        </button>
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <label class="form-label">Your Location (For Geo-Targeted Alerts)</label>
+            <button type="button" id="auth-gps-btn" class="notif-ack-btn" style="font-size: 10px;">📍 USE MY GPS</button>
+          </div>
+          <select id="auth-city-select" class="tactical-input" style="color-scheme: dark;">
+            <option value="25.4358,81.8463|Prayagraj">Prayagraj (Ganga &amp; Yamuna)</option>
+          </select>
+          <span id="auth-coords-display" style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);">Active Location: Prayagraj (25.4358, 81.8463)</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px;">
+          <button type="submit" class="tactical-btn tactical-btn-primary">
+            AUTHENTICATE &amp; ENTER
+          </button>
+          <button type="button" id="auth-logout-btn" class="tactical-btn tactical-btn-secondary">
+            LOGOUT
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -522,14 +902,19 @@
 
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/static/js/auth.js"></script>
-  <script src="/static/js/map.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="/static/js/auth.js?v=5"></script>
+  <script src="/static/js/map.js?v=2"></script>
   <script src="/static/js/risk-gauge.js"></script>
-  <script src="/static/js/telemetry.js"></script>
-  <script src="/static/js/flood-studio.js"></script>
+  <script src="/static/js/telemetry.js?v=3"></script>
+  <script src="/static/js/flood-studio.js?v=2"></script>
   <script src="/static/js/incidents.js"></script>
   <script src="/static/js/simulation-player.js"></script>
   <script src="/static/js/analytics.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/notifications.js?v=5"></script>
+  <script src="/static/js/citizen-portal.js?v=4"></script>
+  <script src="/static/js/responder-portal.js?v=4"></script>
+  <script src="/static/js/socket-client.js?v=1"></script>
+  <script src="/static/js/app.js?v=9"></script>
 </body>
 </html>

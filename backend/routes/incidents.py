@@ -3,17 +3,24 @@ import json
 import uuid
 from datetime import datetime
 from backend.models.database import get_db_connection
+from backend.services.flood_prediction import get_flood_directive
+from backend.services.gis_service import haversine_distance_km, get_nearby_facilities
+from backend.extensions import emit_realtime
 
 incidents_bp = Blueprint('incidents', __name__)
 
+@incidents_bp.route('', methods=['GET'])
 @incidents_bp.route('/', methods=['GET'])
 def get_all_incidents():
     conn = get_db_connection()
     cursor = conn.cursor()
     status_filter = request.args.get('status')
+    user_lat = request.args.get('lat', type=float)
+    user_lon = request.args.get('lon', type=float)
 
     query = '''
-    SELECT i.*, e.hazard_type, e.title as event_title, e.risk_score, e.latitude, e.longitude, e.affected_radius
+    SELECT i.*, e.hazard_type, e.title as event_title, e.description as event_description,
+           e.severity, e.risk_score, e.latitude, e.longitude, e.affected_radius, e.extra_data
     FROM incidents i
     JOIN disaster_events e ON i.event_id = e.id
     WHERE 1=1
@@ -35,6 +42,30 @@ def get_all_incidents():
                 inc['actions'] = json.loads(inc['actions'])
             except Exception:
                 pass
+
+        extra = {}
+        if inc.get('extra_data'):
+            try:
+                extra = json.loads(inc['extra_data'])
+            except Exception:
+                extra = {}
+        inc['extra_data'] = extra
+
+        # Provide actionable directives for responders ("what to do")
+        directive = extra.get('recommended_action')
+        if not directive:
+            water_lvl = float(extra.get('water_level', 85.0) or 85.0)
+            danger_lvl = float(extra.get('danger_mark', 84.73) or 84.73)
+            sev = inc.get('severity') or inc.get('priority') or 'HIGH'
+            directive = get_flood_directive(sev, water_lvl, danger_lvl)
+        inc['recommended_action'] = directive
+
+        if user_lat is not None and user_lon is not None and inc.get('latitude') is not None:
+            inc['distance_km'] = haversine_distance_km(user_lat, user_lon, float(inc['latitude']), float(inc['longitude']))
+
+        if inc.get('latitude') is not None and inc.get('longitude') is not None:
+            inc['nearby_facilities'] = get_nearby_facilities(float(inc['latitude']), float(inc['longitude']), max_radius_km=15.0)[:4]
+
         incidents.append(inc)
 
     conn.close()
@@ -93,6 +124,8 @@ def create_incident():
     conn.commit()
     conn.close()
 
+    emit_realtime('incidents_updated', {'incident_id': inc_id}, room='role_admin')
+    emit_realtime('incidents_updated', {'incident_id': inc_id}, room='role_responder')
     return jsonify({'status': 'success', 'incident_id': inc_id}), 201
 
 @incidents_bp.route('/<incident_id>/update', methods=['POST'])
@@ -139,4 +172,6 @@ def update_incident(incident_id):
     conn.commit()
     conn.close()
 
+    emit_realtime('incidents_updated', {'incident_id': incident_id, 'status': new_status}, room='role_admin')
+    emit_realtime('incidents_updated', {'incident_id': incident_id, 'status': new_status}, room='role_responder')
     return jsonify({'status': 'success', 'incident_id': incident_id, 'updated_status': new_status})

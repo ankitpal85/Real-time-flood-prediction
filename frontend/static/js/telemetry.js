@@ -8,6 +8,7 @@ const TelemetryStream = {
   selectedEventId: null,
   activeFilter: 'all',
   pollInterval: null,
+  _lastFetchSig: null,
 
   async init() {
     this.setupFilterChips();
@@ -20,7 +21,13 @@ const TelemetryStream = {
       let url = '/api/events?hazard_type=flood';
       const res = await fetch(url);
       const data = await res.json();
-      this.events = data.filter(e => e.hazard_type === 'flood');
+      const filtered = data.filter(e => e.hazard_type === 'flood');
+      const sig = filtered.map(e => `${e.id}:${e.severity}:${e.risk_score}:${e.status}`).join('|');
+      if (sig === this._lastFetchSig && this.events.length > 0) {
+        return;
+      }
+      this._lastFetchSig = sig;
+      this.events = filtered;
 
       this.renderTelemetryCards();
 
@@ -48,7 +55,13 @@ const TelemetryStream = {
 
   startPolling() {
     if (this.pollInterval) clearInterval(this.pollInterval);
-    this.pollInterval = setInterval(() => this.fetchEvents(), 6000);
+    this.pollInterval = setInterval(() => {
+      if (document.hidden || window.RealtimeSocket?.connected) return;
+      const gisEl = document.getElementById('view-gis');
+      if (gisEl && gisEl.classList.contains('active')) {
+        this.fetchEvents();
+      }
+    }, 20000);
   },
 
   setupFilterChips() {

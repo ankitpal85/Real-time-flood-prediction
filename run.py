@@ -46,10 +46,11 @@ def main():
     print("\n[2/3] Starting Flask Application Server on http://127.0.0.1:5000 ...")
     threading.Thread(target=open_browser, daemon=True).start()
 
-    # 3. Create and run app
+    # 3. Create and run app with WebSocket (Flask-SocketIO)
     from backend.app import create_app
+    from backend.extensions import socketio
     app = create_app()
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    socketio.run(app, host="0.0.0.0", port=5000, debug=False, allow_unsafe_werkzeug=True)
 
 if __name__ == "__main__":
     main()
