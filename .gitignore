@@ -1,5 +1,9 @@
-# Documentation / Markdown files (excluded as requested)
+# Documentation, Markdown & Agent/Tool folders (excluded as requested, except README.md)
 *.md
+!README.md
+docs/
+.kilo/
+.kilo
 
 # Python cache and compiled files
 __pycache__/
@@ -19,6 +23,9 @@ env/
 
 # Local SQLite database & logs
 *.db
+*.db-shm
+*.db-wal
+*.db-journal
 *.sqlite
 *.sqlite3
 *.log
