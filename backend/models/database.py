@@ -2,12 +2,16 @@ import sqlite3
 import json
 import os
 from datetime import datetime
+from werkzeug.security import generate_password_hash
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'disaster_system.db')
 
 def get_db_connection():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=10.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA temp_store=MEMORY")
     return conn
 
 def init_db():
@@ -21,12 +25,41 @@ def init_db():
         firebase_uid TEXT UNIQUE,
         name TEXT NOT NULL,
         email TEXT NOT NULL UNIQUE,
+        phone TEXT,
+        password_hash TEXT,
         role TEXT DEFAULT 'citizen', -- 'citizen', 'responder', 'admin'
         latitude REAL DEFAULT 25.4358,
         longitude REAL DEFAULT 81.8463,
+        is_logged_in INTEGER DEFAULT 0,
+        last_active TEXT,
         created_at TEXT NOT NULL
     )
     ''')
+
+    # Migrate existing users table safely if needed
+    cursor.execute("PRAGMA table_info(users)")
+    existing_cols = {row[1] for row in cursor.fetchall()}
+    if 'phone' not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN phone TEXT")
+    if 'password_hash' not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
+    if 'is_logged_in' not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN is_logged_in INTEGER DEFAULT 0")
+    if 'last_active' not in existing_cols:
+        cursor.execute("ALTER TABLE users ADD COLUMN last_active TEXT")
+
+    # Ensure demo accounts have a default password hash ('password123')
+    demo_emails = ('admin@aegisalert.org', 'responder@aegisalert.org', 'citizen@aegisalert.org')
+    cursor.execute(
+        "SELECT id FROM users WHERE email IN (?, ?, ?) AND password_hash IS NULL",
+        demo_emails,
+    )
+    if cursor.fetchall():
+        default_hash = generate_password_hash('password123')
+        cursor.execute(
+            "UPDATE users SET password_hash = ? WHERE email IN (?, ?, ?) AND password_hash IS NULL",
+            (default_hash, *demo_emails),
+        )
 
     # Sensors Table (IoT ESP32 gauges / monitoring stations)
     cursor.execute('''
@@ -123,6 +156,12 @@ def init_db():
         created_at TEXT NOT NULL
     )
     ''')
+
+    # Performance indexes for fast queries & real-time polling
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_alerts_user_status ON alerts(user_id, status, created_at DESC)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_hazard_risk ON disaster_events(hazard_type, risk_score DESC)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_event_status ON incidents(event_id, status)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_logged_in ON users(is_logged_in)")
 
     conn.commit()
     seed_initial_data(conn)
@@ -272,5 +311,11 @@ def seed_initial_data(conn):
     INSERT OR IGNORE INTO incidents (id, event_id, verified_by, response_team, status, priority, actions, created_at, closed_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''', incidents)
+
+    # Performance indexes for fast queries & real-time polling
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_alerts_user_status ON alerts(user_id, status, created_at DESC)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_hazard_risk ON disaster_events(hazard_type, risk_score DESC)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_event_status ON incidents(event_id, status)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_logged_in ON users(is_logged_in)")
 
     conn.commit()
